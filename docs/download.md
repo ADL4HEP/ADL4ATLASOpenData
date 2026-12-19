@@ -11,7 +11,7 @@ needed by the nine analyses (files shared by several analyses appear once).
 
 | Analysis | List | Files | Size |
 |---|---|---|---|
-| HZZAnalysis | [`download/HZZAnalysis.txt`](download/HZZAnalysis.txt) | 33 | 306 MB |
+| HZZAnalysis | [`download/HZZAnalysis.txt`](download/HZZAnalysis.txt) | 33 | 715 MB |
 | SUSYAnalysis | [`download/SUSYAnalysis.txt`](download/SUSYAnalysis.txt) | 105 | 19.6 GB |
 | SingleTopAnalysis | [`download/SingleTopAnalysis.txt`](download/SingleTopAnalysis.txt) | 65 | 69.9 GB |
 | TTbarAnalysis | [`download/TTbarAnalysis.txt`](download/TTbarAnalysis.txt) | 29 | 50.5 GB |
@@ -20,7 +20,7 @@ needed by the nine analyses (files shared by several analyses appear once).
 | ZBosonAnalysis | [`download/ZBosonAnalysis.txt`](download/ZBosonAnalysis.txt) | 29 | 16.7 GB |
 | ZPrimeBoostedAnalysis | [`download/ZPrimeBoostedAnalysis.txt`](download/ZPrimeBoostedAnalysis.txt) | 64 | 4.5 GB |
 | ZZDiBosonAnalysis | [`download/ZZDiBosonAnalysis.txt`](download/ZZDiBosonAnalysis.txt) | 29 | 593 MB |
-| **all analyses** | [`download/all.txt`](download/all.txt) | 311 | 112.5 GB |
+| **all analyses** | [`download/all.txt`](download/all.txt) | 300 | 112.5 GB |
 
 Several analyses read the same stream: TTbar, W boson and single top all use
 `1lep`, so one download serves all three.
@@ -71,7 +71,7 @@ sha256sum -c /path/to/ADL4ATLASOpenData/docs/download/TTbarAnalysis.sha256
 ```
 
 The checksums were computed on lxplus in November 2026 from the files in
-`/eos/opendata/atlas/OutreachDatasets/2020-01-22/` 
+`/eos/opendata/atlas/OutreachDatasets/2020-01-22/`
 
 ## Running from the local copy
 

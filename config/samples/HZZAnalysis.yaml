@@ -3,6 +3,9 @@
 # samples:  ntuple path relative to ntuple_base_url; for MC the cross-section [pb],
 #           sum of weights and filter efficiency. Each MC sample is scaled by
 #           1/(sumw*eff) after the run (XSection and Lumi are applied in the ADL).
+#           As in the ATLAS Open Data framework (main_HZZAnalysis.C), eleven samples are read
+#           from the 2lep stream: W->lnu (six), WqqZll, WpqqWmlv, WplvWmqq, WlvZqq and lvvv.
+#           Their 4lep ntuples are empty, except WqqZll (60 events).
 # groups:   samples summed by scripts/normalize_merge.py into <outdir>/<group>.root.
 analysis: HZZAnalysis
 adl: analyses/HZZAnalysis/HZZAnalysis.adl
@@ -54,28 +57,28 @@ samples:
   WqqZll:
     type: mc
     dsid: 363358
-    file: 4lep/MC/mc_363358.WqqZll.4lep.root
+    file: 2lep/MC/mc_363358.WqqZll.2lep.root
     xsec: 3.4328
     sumw: 241438.72705
     eff: 1.0
   WpqqWmlv:
     type: mc
     dsid: 363359
-    file: 4lep/MC/mc_363359.WpqqWmlv.4lep.root
+    file: 2lep/MC/mc_363359.WpqqWmlv.2lep.root
     xsec: 24.708
     sumw: 998250.783475
     eff: 1.0
   WplvWmqq:
     type: mc
     dsid: 363360
-    file: 4lep/MC/mc_363360.WplvWmqq.4lep.root
+    file: 2lep/MC/mc_363360.WplvWmqq.2lep.root
     xsec: 24.724
     sumw: 1069526.41899
     eff: 1.0
   WlvZqq:
     type: mc
     dsid: 363489
-    file: 4lep/MC/mc_363489.WlvZqq.4lep.root
+    file: 2lep/MC/mc_363489.WlvZqq.2lep.root
     xsec: 11.42
     sumw: 1111991.15979
     eff: 1.0
@@ -103,7 +106,7 @@ samples:
   lvvv:
     type: mc
     dsid: 363493
-    file: 4lep/MC/mc_363493.lvvv.4lep.root
+    file: 2lep/MC/mc_363493.lvvv.2lep.root
     xsec: 3.2286
     sumw: 1727991.07441
     eff: 1.0
@@ -165,42 +168,42 @@ samples:
   Wplusenu:
     type: mc
     dsid: 361100
-    file: 4lep/MC/mc_361100.Wplusenu.4lep.root
+    file: 2lep/MC/mc_361100.Wplusenu.2lep.root
     xsec: 11500.4632
     sumw: 473389396815.0
     eff: 1.0
   Wplusmunu:
     type: mc
     dsid: 361101
-    file: 4lep/MC/mc_361101.Wplusmunu.4lep.root
+    file: 2lep/MC/mc_361101.Wplusmunu.2lep.root
     xsec: 11500.4632
     sumw: 446507925520.0
     eff: 1.0
   Wplustaunu:
     type: mc
     dsid: 361102
-    file: 4lep/MC/mc_361102.Wplustaunu.4lep.root
+    file: 2lep/MC/mc_361102.Wplustaunu.2lep.root
     xsec: 11500.4632
     sumw: 670928468875.0
     eff: 1.0
   Wminusenu:
     type: mc
     dsid: 361103
-    file: 4lep/MC/mc_361103.Wminusenu.4lep.root
+    file: 2lep/MC/mc_361103.Wminusenu.2lep.root
     xsec: 8579.63498
     sumw: 247538642447.0
     eff: 1.0
   Wminusmunu:
     type: mc
     dsid: 361104
-    file: 4lep/MC/mc_361104.Wminusmunu.4lep.root
+    file: 2lep/MC/mc_361104.Wminusmunu.2lep.root
     xsec: 8579.63498
     sumw: 264338188182.0
     eff: 1.0
   Wminustaunu:
     type: mc
     dsid: 361105
-    file: 4lep/MC/mc_361105.Wminustaunu.4lep.root
+    file: 2lep/MC/mc_361105.Wminustaunu.2lep.root
     xsec: 8579.63498
     sumw: 165195850954.0
     eff: 1.0
@@ -277,7 +280,7 @@ groups:
 # same set of cuts has been applied, or null where no CutLang bin applies the same cuts
 # (different order, or a cut split or combined differently). ALL = all events.
 opendata_cutflow:
-  note: "the framework reads the samples whose 4lep ntuple is empty (W, Z->tautau, ...) from the 2lep ntuples; ALL and trigger differ for these samples, from Size(goodLepts) == 4 on they agree"
+  note: "both programs read the same ntuples (eleven samples from the 2lep stream, see the samples header)"
   region: HZZAnalysis
   stages:
   - {stage: 0, opendata: "all events", cutlang: "ALL"}
