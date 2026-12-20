@@ -25,6 +25,14 @@ options = parser.parse_args()
 analysis_name = SHORT_NAMES[options.analysis]
 os.makedirs(options.outdir, exist_ok = True)
 
+def fold_overflow(hist):
+    n_bins = hist.GetNbinsX()
+    bin_content = hist.GetBinContent(n_bins) + hist.GetBinContent(n_bins+1) # summing overflow bin content and the last visible bin content
+    bin_error = (hist.GetBinError(n_bins)**2 + hist.GetBinError(n_bins+1)**2)**0.5 # sum of weights squared for overflow bin and the last visible bin
+    hist.SetBinContent(n_bins, bin_content) # last bin now includes overflow
+    hist.SetBinError(n_bins, bin_error) # last bin error now includes overflow
+    hist.SetBinContent(n_bins + 1, 0.) # removing overflow bin
+    hist.SetBinError(n_bins + 1, 0.) 
 
 def plotting(region_name, hist_name, max_range):
     ROOT.gROOT.SetStyle("Modern")  # reset style so every plot starts like the first one in a run
@@ -53,20 +61,15 @@ def plotting(region_name, hist_name, max_range):
         ttbarhist = ttbarfile.Get("{}/{}".format(region_name,hist_name))
 
         ## Overflow
-        n_bins_diboson = dibosonhist.GetNbinsX()
-        dibosonhist.AddBinContent(n_bins_diboson, dibosonhist.GetBinContent(n_bins_diboson + 1))
+        fold_overflow(dibosonhist)
 
-        n_bins_stop = stophist.GetNbinsX()
-        stophist.AddBinContent(n_bins_stop, stophist.GetBinContent(n_bins_stop + 1))
+        fold_overflow(stophist)
 
-        n_bins_V = Vhist.GetNbinsX()
-        Vhist.AddBinContent(n_bins_V, Vhist.GetBinContent(n_bins_V + 1))
+        fold_overflow(Vhist)
 
-        n_bins_ttbar = ttbarhist.GetNbinsX()
-        ttbarhist.AddBinContent(n_bins_ttbar, ttbarhist.GetBinContent(n_bins_ttbar + 1))
+        fold_overflow(ttbarhist)
 
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
     
     elif analysis_name == "HZZ":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -87,17 +90,13 @@ def plotting(region_name, hist_name, max_range):
         #SMhist = SMfile.Get("{}/{}".format(region_name,hist_name))
         ## Overflow
         if hist_name != "h4lmass":   # like the framework: no overflow for the four-lepton mass
-            n_bins_sig = sighist.GetNbinsX()
-            sighist.AddBinContent(n_bins_sig, sighist.GetBinContent(n_bins_sig + 1))
+            fold_overflow(sighist)
 
-            n_bins_others = othershist.GetNbinsX()
-            othershist.AddBinContent(n_bins_others, othershist.GetBinContent(n_bins_others + 1))
+            fold_overflow(othershist)
 
-            n_bins_ZZ = ZZhist.GetNbinsX()
-            ZZhist.AddBinContent(n_bins_ZZ, ZZhist.GetBinContent(n_bins_ZZ + 1))
+            fold_overflow(ZZhist)
 
-            n_bins_data = datahist.GetNbinsX()
-            datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+            fold_overflow(datahist)
 
     elif analysis_name == "Zboson":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -123,23 +122,17 @@ def plotting(region_name, hist_name, max_range):
         dibosonhist = dibosonfile.Get("{}/{}".format(region_name,hist_name))
         #SMhist = SMfile.Get("{}/{}".format(region_name,hist_name))
         ## Overflow
-        n_bins_Z = Zhist.GetNbinsX()
-        Zhist.AddBinContent(n_bins_Z, Zhist.GetBinContent(n_bins_Z + 1))
+        fold_overflow(Zhist)
 
-        n_bins_W = Whist.GetNbinsX()
-        Whist.AddBinContent(n_bins_W, Whist.GetBinContent(n_bins_W + 1))
+        fold_overflow(Whist)
 
-        n_bins_stop = stophist.GetNbinsX()
-        stophist.AddBinContent(n_bins_stop, stophist.GetBinContent(n_bins_stop + 1))
+        fold_overflow(stophist)
         
-        n_bins_ttbar = ttbarhist.GetNbinsX()
-        ttbarhist.AddBinContent(n_bins_ttbar, ttbarhist.GetBinContent(n_bins_ttbar + 1))
+        fold_overflow(ttbarhist)
         
-        n_bins_diboson = dibosonhist.GetNbinsX()
-        dibosonhist.AddBinContent(n_bins_diboson, dibosonhist.GetBinContent(n_bins_diboson + 1))
+        fold_overflow(dibosonhist)
 
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
     
     elif analysis_name == "Wboson":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -164,23 +157,17 @@ def plotting(region_name, hist_name, max_range):
         wjetshist = wjetsfile.Get("{}/{}".format(region_name,hist_name))
         
         ## Overflow
-        n_bins_Z = zhist.GetNbinsX()
-        zhist.AddBinContent(n_bins_Z, zhist.GetBinContent(n_bins_Z + 1))
+        fold_overflow(zhist)
 
-        n_bins_W = wjetshist.GetNbinsX()
-        wjetshist.AddBinContent(n_bins_W, wjetshist.GetBinContent(n_bins_W + 1))
+        fold_overflow(wjetshist)
 
-        n_bins_stop = stophist.GetNbinsX()
-        stophist.AddBinContent(n_bins_stop, stophist.GetBinContent(n_bins_stop + 1))
+        fold_overflow(stophist)
         
-        n_bins_ttbar = ttbarhist.GetNbinsX()
-        ttbarhist.AddBinContent(n_bins_ttbar, ttbarhist.GetBinContent(n_bins_ttbar + 1))
+        fold_overflow(ttbarhist)
         
-        n_bins_diboson = dibosonhist.GetNbinsX()
-        dibosonhist.AddBinContent(n_bins_diboson, dibosonhist.GetBinContent(n_bins_diboson + 1))
+        fold_overflow(dibosonhist)
 
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
 
     elif analysis_name == "Singletop":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -202,20 +189,15 @@ def plotting(region_name, hist_name, max_range):
         wjetshist = wjetsfile.Get("{}/{}".format(region_name,hist_name))
         
         ## Overflow
-        n_bins_W = wjetshist.GetNbinsX()
-        wjetshist.AddBinContent(n_bins_W, wjetshist.GetBinContent(n_bins_W + 1))
+        fold_overflow(wjetshist)
 
-        n_bins_stop = stophist.GetNbinsX()
-        stophist.AddBinContent(n_bins_stop, stophist.GetBinContent(n_bins_stop + 1))
+        fold_overflow(stophist)
         
-        n_bins_ttbar = ttbarhist.GetNbinsX()
-        ttbarhist.AddBinContent(n_bins_ttbar, ttbarhist.GetBinContent(n_bins_ttbar + 1))
+        fold_overflow(ttbarhist)
         
-        n_bins_diboson = dibosonhist.GetNbinsX()
-        dibosonhist.AddBinContent(n_bins_diboson, dibosonhist.GetBinContent(n_bins_diboson + 1))
+        fold_overflow(dibosonhist)
 
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
     
     elif analysis_name == "ZZdiboson":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -234,17 +216,13 @@ def plotting(region_name, hist_name, max_range):
         Z_Zhist = Z_Zfile.Get("{}/{}".format(region_name,hist_name))
         
         ## Overflow
-        n_bins_topV = topVhist.GetNbinsX()
-        topVhist.AddBinContent(n_bins_topV, topVhist.GetBinContent(n_bins_topV + 1))
+        fold_overflow(topVhist)
 
-        n_bins_WWZ = WWZhist.GetNbinsX()
-        WWZhist.AddBinContent(n_bins_WWZ, WWZhist.GetBinContent(n_bins_WWZ + 1))
+        fold_overflow(WWZhist)
         
-        n_bins_ZZ = Z_Zhist.GetNbinsX()
-        Z_Zhist.AddBinContent(n_bins_ZZ, Z_Zhist.GetBinContent(n_bins_ZZ + 1))
+        fold_overflow(Z_Zhist)
         
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
 
     elif analysis_name == "WZ":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -266,20 +244,15 @@ def plotting(region_name, hist_name, max_range):
         WZhist = WZfile.Get("{}/{}".format(region_name,hist_name))
 
         ## Overflow
-        n_bins_V = Vhist.GetNbinsX()
-        Vhist.AddBinContent(n_bins_V, Vhist.GetBinContent(n_bins_V + 1))
+        fold_overflow(Vhist)
 
-        n_bins_VV = VVhist.GetNbinsX()
-        VVhist.AddBinContent(n_bins_VV, VVhist.GetBinContent(n_bins_VV + 1))
+        fold_overflow(VVhist)
         
-        n_bins_top = tophist.GetNbinsX()
-        tophist.AddBinContent(n_bins_top, tophist.GetBinContent(n_bins_top + 1))
+        fold_overflow(tophist)
         
-        n_bins_WZ = WZhist.GetNbinsX()
-        WZhist.AddBinContent(n_bins_WZ, WZhist.GetBinContent(n_bins_WZ + 1))
+        fold_overflow(WZhist)
 
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
 
     elif analysis_name == "ttbar":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -302,20 +275,15 @@ def plotting(region_name, hist_name, max_range):
         
         ## Overflow
         if hist_name != "hist_Topmass":
-            n_bins_V = Vhist.GetNbinsX()
-            Vhist.AddBinContent(n_bins_V, Vhist.GetBinContent(n_bins_V + 1))
+            fold_overflow(Vhist)
 
-            n_bins_stop = stophist.GetNbinsX()
-            stophist.AddBinContent(n_bins_stop, stophist.GetBinContent(n_bins_stop + 1))
+            fold_overflow(stophist)
             
-            n_bins_ttbar = ttbarhist.GetNbinsX()
-            ttbarhist.AddBinContent(n_bins_ttbar, ttbarhist.GetBinContent(n_bins_ttbar + 1))
+            fold_overflow(ttbarhist)
             
-            n_bins_diboson = dibosonhist.GetNbinsX()
-            dibosonhist.AddBinContent(n_bins_diboson, dibosonhist.GetBinContent(n_bins_diboson + 1))
+            fold_overflow(dibosonhist)
 
-            n_bins_data = datahist.GetNbinsX()
-            datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+            fold_overflow(datahist)
 
     elif analysis_name == "SUSY":
         datafile = ROOT.TFile(os.path.join(options.indir, "data.root"),"READ")
@@ -346,20 +314,15 @@ def plotting(region_name, hist_name, max_range):
        # n_bins_W = Whist.GetNbinsX()
        # Whist.AddBinContent(n_bins_W, Whist.GetBinContent(n_bins_W + 1))
       # 
-        n_bins_Z = Zhist.GetNbinsX()
-        Zhist.AddBinContent(n_bins_Z, Zhist.GetBinContent(n_bins_Z + 1))
+        fold_overflow(Zhist)
 
-        n_bins_stop = stophist.GetNbinsX()
-        stophist.AddBinContent(n_bins_stop, stophist.GetBinContent(n_bins_stop + 1))
+        fold_overflow(stophist)
       # 
-        n_bins_ttbar = ttbarhist.GetNbinsX()
-        ttbarhist.AddBinContent(n_bins_ttbar, ttbarhist.GetBinContent(n_bins_ttbar + 1))
+        fold_overflow(ttbarhist)
       # 
-        n_bins_diboson = dibosonhist.GetNbinsX()
-        dibosonhist.AddBinContent(n_bins_diboson, dibosonhist.GetBinContent(n_bins_diboson + 1))
+        fold_overflow(dibosonhist)
 
-        n_bins_data = datahist.GetNbinsX()
-        datahist.AddBinContent(n_bins_data, datahist.GetBinContent(n_bins_data + 1))
+        fold_overflow(datahist)
 
     ### hist title
     max_range = float(max_range)
@@ -561,7 +524,6 @@ def plotting(region_name, hist_name, max_range):
     for i_bin in range(nbin + 1):
       err = stat_unc.GetBinError(i_bin)
       stat_unc.SetBinError(i_bin, err)
-    #### yieldlara hata eklemek lazım #####
     if analysis_name == "Zboson":
         for i in range(2,21,1):
             datayield = datacutflow.GetBinContent(i)

@@ -20,7 +20,10 @@ Usage:
                       [--rtol 1e-5] [--csv FILE]
 Output: one table per mode, cuts as rows (CutLang and Open Data line), groups as columns;
 where the values differ beyond the tolerance, "Δ" gives CutLang - Open Data.
-Exit code 1 if any synchronisation point differs.
+Every group of the samples config must have a CutLang and an Open Data file; a missing file
+is a failure (with --allow-missing, for reduced runs, the group is skipped instead).
+Exit code 1 if any synchronisation point differs, a group file is missing, or no
+synchronisation point was compared at all.
 """
 import argparse
 import csv
@@ -70,7 +73,7 @@ def cutlang_bin(labels, stage_label, weighted, weight_bins):
     return labels.get(stage_label)
 
 
-def compare(cfg, mode, cl_dir, od_dir, rtol, rows):
+def compare(cfg, mode, cl_dir, od_dir, rtol, rows, allow_missing=False):
     smap = cfg["opendata_cutflow"]
     weighted = mode == "weighted"
     od_name = "hist_cutflow_w" if weighted else "hist_cutflow_unw"
@@ -81,11 +84,12 @@ def compare(cfg, mode, cl_dir, od_dir, rtol, rows):
     if smap.get("note"):
         print(f"   note: {smap['note']}")
     stages = [st for st in smap["stages"] if st["cutlang"] is not None]
-    table, skipped = [], []  # table: (group, [cell per stage])
+    table, missing = [], []  # table: (group, [cell per stage])
     for group, keys in cfg["groups"].items():
         cl_path, od_path = Path(cl_dir) / f"{group}.root", Path(od_dir) / f"{group}.root"
-        if not cl_path.exists() or not od_path.exists():
-            skipped.append(f"{group} (no {'CutLang' if not cl_path.exists() else 'Open Data'} file)")
+        absent = [f"{src} file {p}" for src, p in (("CutLang", cl_path), ("Open Data", od_path)) if not p.exists()]
+        if absent:
+            missing.append(f"{group} (no {'; no '.join(absent)})")
             continue
         is_data = all(cfg["samples"][k]["type"] == "data" for k in keys)
         exact = is_data or not weighted
@@ -116,13 +120,21 @@ def compare(cfg, mode, cl_dir, od_dir, rtol, rows):
             rows.append([cfg["analysis"], mode, group, k, st["opendata"], label, region,
                          f"{a:.6f}", f"{b:.6f}", f"{diff:.6f}", f"{rel:.3e}", "agree" if ok else "differ"])
         table.append((group, cells))
-    print_table([st["cutlang"] for st in stages], table)
-    for s in skipped:
-        print(f"   skipped: {s}")
+    if table:
+        print_table([st["cutlang"] for st in stages], table)
+    for m in missing:
+        print(f"   {'skipped' if allow_missing else 'FAIL'}: {m}")
     tol = "exact for counts" if not weighted else f"rtol {rtol:g} for weighted MC, exact for data"
     print(f"   Δ = CutLang - Open Data where they differ ({tol}); {n_ok}/{n_all} agree; "
           f"max rel. diff {worst[0]:.2e}" + (f" ({worst[1]})" if worst[1] else ""))
-    return n_ok == n_all
+    ok = n_ok == n_all
+    if missing and not allow_missing:
+        print(f"   FAIL: {len(missing)} of {len(cfg['groups'])} groups have no input file")
+        ok = False
+    if n_all == 0:
+        print("   FAIL: no synchronisation point was compared")
+        ok = False
+    return ok
 
 
 def print_table(cuts, table):
@@ -153,6 +165,8 @@ def main():
     ap.add_argument("--cutlang-unweighted", help="CutLang <group>.root files of the unweighted ADL")
     ap.add_argument("--rtol", type=float, default=1e-5, help="relative tolerance for weighted MC (default 1e-5)")
     ap.add_argument("--csv", help="also write every synchronisation point to this CSV file")
+    ap.add_argument("--allow-missing", action="store_true",
+                    help="skip groups without a CutLang or Open Data file instead of failing (reduced runs)")
     args = ap.parse_args()
     if not args.cutlang and not args.cutlang_unweighted:
         ap.error("give --cutlang and/or --cutlang-unweighted")
@@ -162,9 +176,9 @@ def main():
         sys.exit(f"no opendata_cutflow stage map in the config of {args.analysis}")
     rows, ok = [], True
     if args.cutlang:
-        ok &= compare(cfg, "weighted", args.cutlang, args.opendata, args.rtol, rows)
+        ok &= compare(cfg, "weighted", args.cutlang, args.opendata, args.rtol, rows, args.allow_missing)
     if args.cutlang_unweighted:
-        ok &= compare(cfg, "unweighted", args.cutlang_unweighted, args.opendata, args.rtol, rows)
+        ok &= compare(cfg, "unweighted", args.cutlang_unweighted, args.opendata, args.rtol, rows, args.allow_missing)
     if args.csv:
         with open(args.csv, "w", newline="") as fh:
             w = csv.writer(fh)
