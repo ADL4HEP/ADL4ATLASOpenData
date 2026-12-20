@@ -30,11 +30,11 @@ The Open Data framework outputs used for the validation come from a fork of that
 | tt̄ (lepton + jets) | `analyses/TTbarAnalysis/` | 1lep | 29 | 50.5 GB | data, ttbar, stop, V, diboson |
 | WZ → ℓνℓℓ | `analyses/WZDiBosonAnalysis/` | 3lep | 29 | 0.9 GB | data, WZ, VV, V, top |
 | ZZ → 4ℓ | `analyses/ZZDiBosonAnalysis/` | 4lep, 2lep | 29 | 0.6 GB | data, ZZ, WWZ, topV |
-| H → ZZ* → 4ℓ | `analyses/HZZAnalysis/` | 4lep | 33 | 0.3 GB | data, Higgs, ZZ, V |
+| H → ZZ* → 4ℓ | `analyses/HZZAnalysis/` | 4lep, 2lep | 33 | 0.7 GB | data, Higgs, ZZ, V |
 | Slepton search (2ℓ + E_T^miss) | `analyses/SUSYAnalysis/` | 2lep | 105 | 19.6 GB | data, signal, ttbar, stop, diboson, Wjets, Zjets |
 | Z′ → tt̄ (boosted) | `analyses/ZPrimeBoostedAnalysis/` | 1largeRjet1lep | 64 | 4.5 GB | data, signal, ttbar, stop, V, diboson |
 
-In total, the nine analyses read 311 files (112.5 GB). The files do not have to
+In total, the nine analyses read 3300 files (112.5 GB). The files do not have to
 be downloaded: CutLang streams them over XRootD from `eospublic.cern.ch`. With a
 slow connection, download them once and run from disk with `--input-dir`; see
 [`docs/download.md`](docs/download.md) for per-analysis download lists,
